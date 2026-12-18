@@ -8,66 +8,70 @@
 ---
 
 ## 🚀 Project Overview & Architecture
-* **Customer Support CRM**: `https://support.cloudcrafts.net` (Chatwoot v3 / Rails 7 + Vue + Sidekiq)
-* **WhatsApp Gateway API**: `https://wa.cloudcrafts.net` (Evolution API v2.2.3 / Baileys)
-* **Repository**: [`https://github.com/saravanajagan007/support.cloudcrafts.net`](https://github.com/saravanajagan007/support.cloudcrafts.net)
+* **Live Service**: `https://support.cloudcrafts.net` (`go-whatsapp-web-multidevice`, Go Fiber `v3.8.0`)
+* **Upstream Source**: [`https://github.com/aldinokemal/go-whatsapp-web-multidevice`](https://github.com/aldinokemal/go-whatsapp-web-multidevice.git) (deployed at commit `4745abe`)
+* **Replaced Stack**: Chatwoot CRM and Evolution API v2 (`wa.cloudcrafts.net`) have been intentionally retired and removed from the VPS.
+* **This Local Repo**: Contains the archived `wacrm` template and legacy Compose files (`docker-compose.chatwoot.yml`, `docker-compose.evolution.yml`) — do not deploy those over `/srv/apps/support.cloudcrafts.net`.
 
 ---
 
 ## 🖥️ Server & Deployment Configuration
 * **VPS Host**: `172.93.49.117`
 * **SSH User**: `root`
+* **App Path**: `/srv/apps/support.cloudcrafts.net` (Docker Compose, network `srv_default`)
+* **Container**: `support-whatsapp`
+  * Built from `./docker/golang.Dockerfile`
+  * Listens on internal port `3000`
+  * Restart policy: `unless-stopped`
+  * Log rotation: `json-file` (`max-size: 10m`, `max-file: 3`)
+* **Environment File**: `/srv/apps/support.cloudcrafts.net/src/.env`
+* **Persistent Volumes**:
+  * `./storages:/app/storages` (`whatsapp.db`, `chatstorage.db`, `ui/index.html`) — owned by `20001:20000`
+  * `./statics:/app/statics` (`media/`, `qrcode/`, `senditems/`) — owned by `20001:20000`
+* **Nginx Configuration**: `/srv/docker/nginx/conf.d/support.cloudcrafts.net.conf`
+  * Proxies `/` and `/ws` (WebSocket for live events/QR stream/call audio) to `http://support-whatsapp:3000`
+  * `client_max_body_size 100M`, `proxy_buffer_size 128k`, `proxy_buffers 8 128k`, `proxy_busy_buffers_size 256k`
+* **SSL Certificate**: `/etc/letsencrypt/live/support.cloudcrafts.net/` (valid until Jan 31, 2027)
+* **Legacy Backup**: `/srv/apps/support.cloudcrafts.net.bak` (Aug 14, 2026)
 
-### 1. Chatwoot Support CRM (`support.cloudcrafts.net`):
-* **Path**: `/srv/apps/chatwoot` (Docker Compose)
-* **Services**:
-  * `chatwoot-web` (`chatwoot/chatwoot:latest`): Rails web server listening on port `3000` (internal)
-  * `chatwoot-worker` (`chatwoot/chatwoot:latest`): Sidekiq background task processor
-  * `chatwoot-postgres` (`pgvector/pgvector:pg15`): PostgreSQL 15 database with pgvector
-* **Redis**: `redis://redis:6379/5`
-* **Nginx Configuration**: `/srv/docker/nginx/conf.d/support.cloudcrafts.net.conf` (proxies to `http://chatwoot-web:3000` with `underscores_in_headers on;`, dedicated `/cable` WebSocket block, `proxy_buffer_size 128k;`, and `large_client_header_buffers 8 64k;` to prevent Cloudflare 520 buffer drops)
-* **SSL Certificate**: `/etc/letsencrypt/live/support.cloudcrafts.net/`
-
-### 2. Evolution API Gateway (`wa.cloudcrafts.net`):
-* **Path**: `/srv/apps/evolution-api` (Docker Compose)
-* **Services**:
-  * `evolution-api` (`evoapicloud/evolution-api:v2.2.3`): WhatsApp engine on port `8080` (internal, `CONFIG_SESSION_PHONE_VERSION=2.3000.1043857760`)
-  * `evolution-postgres` (`postgres:15-alpine`): Dedicated PostgreSQL database
-  * `redis` (`redis:6379/4`): High-speed session & event caching
-* **Nginx Configuration**: `/srv/docker/nginx/conf.d/wa.cloudcrafts.net.conf` (proxies to `http://evolution-api:8080`)
-* **SSL Certificate**: `/etc/letsencrypt/live/wa.cloudcrafts.net/`
+### Key Runtime Settings (`src/.env`)
+* `APP_TIMEZONE=Asia/Kolkata`
+* `APP_TRUSTED_ORIGINS=https://support.cloudcrafts.net`
+* `APP_CORS_ALLOWED_ORIGINS=https://support.cloudcrafts.net`
+* `APP_UI_ENABLED=true` / `APP_UI_AUTO_UPDATE=false`
+* `APP_STATICS_REQUIRE_AUTH=true` / `APP_ALLOW_UNAUTHENTICATED=false`
+* `MCP_ENABLED=true` / `MCP_OAUTH_ENABLED=false`
+* `CHATWOOT_ENABLED=false`
+* `WHATSAPP_WEBHOOK` (currently unset)
 
 ---
 
 ## 🔑 Credentials & Access Details
-
-### 1. Chatwoot CRM Access:
-* **Web Login URL**: [`https://support.cloudcrafts.net/app/login`](https://support.cloudcrafts.net/app/login)
-* **SuperAdmin URL**: [`https://support.cloudcrafts.net/super_admin/sign_in`](https://support.cloudcrafts.net/super_admin/sign_in)
-* **Admin Email**: `saravanajagan@gmail.com`
-* **Admin Password**: `Goldwinner007#`
-* **Account**: `CloudCrafts` (ID: `1`)
-* **API Access Token**: `LFqENNfz6J4C526Qm4WB6Uom`
-* **Connected Inboxes**:
-  * `personel`: Linked to WhatsApp number `+91 91765 89951` via Evolution API (Webhook: `https://wa.cloudcrafts.net/chatwoot/webhook/personel`)
-
-### 2. Evolution API Access:
-* **Manager UI**: [`https://wa.cloudcrafts.net/manager`](https://wa.cloudcrafts.net/manager)
-* **API Base URL**: `https://wa.cloudcrafts.net`
-* **Global API Key**: `EvoCloudCrafts_9876543210!`
-* **Auth Header**: `apikey: EvoCloudCrafts_9876543210!`
-* **Active WhatsApp Instance**: `personel` (Owner: `+91 91765 89951`, Status: `open`)
-
-### 3. API Usage Quick Reference:
-* **Send Outbound WhatsApp Message via Evolution API**:
+* **Web Dashboard URL**: [`https://support.cloudcrafts.net`](https://support.cloudcrafts.net)
+* **Authentication**: HTTP Basic Auth (`APP_BASIC_AUTH` in `/srv/apps/support.cloudcrafts.net/src/.env` on the VPS — **do not commit credentials to Git**).
+* **Lookup Command** (via SSH):
   ```bash
-  curl -X POST "https://wa.cloudcrafts.net/message/sendText/personel" \
-    -H "apikey: EvoCloudCrafts_9876543210!" \
-    -H "Content-Type: application/json" \
-    -d '{
-      "number": "919876543210",
-      "text": "Hello! Reaching out from CloudCrafts."
-    }'
+  ssh root@172.93.49.117 "grep '^APP_BASIC_AUTH=' /srv/apps/support.cloudcrafts.net/src/.env"
+  ```
+
+---
+
+## 🔄 Operations Quick Reference
+* **Check container status**:
+  ```bash
+  ssh root@172.93.49.117 "docker ps --filter name=support-whatsapp"
+  ```
+* **Tail logs**:
+  ```bash
+  ssh root@172.93.49.117 "docker logs -f --tail 100 support-whatsapp"
+  ```
+* **Restart service**:
+  ```bash
+  ssh root@172.93.49.117 "cd /srv/apps/support.cloudcrafts.net && docker compose restart support_whatsapp"
+  ```
+* **Validate Nginx config**:
+  ```bash
+  ssh root@172.93.49.117 "docker exec nginx nginx -t"
   ```
 
 ---
@@ -77,17 +81,8 @@
 
 ---
 
-## 🎨 Quality & Testing Rules
-* Always run `npm run typecheck` or `npm run build` locally before pushing changes to ensure zero compilation or type errors.
-* Maintain mobile-first responsiveness across all inbox, pipeline, and automation views.
-
----
-
-## 🛠️ Troubleshooting & Learnings
-* **Cloudflare Error 520 Resolution**:
-  * **Symptom**: Chatwoot returned `"Web server is returning an unknown error Error code 520"` when authenticated users loaded `/app/accounts/1/dashboard`. Nginx access logs recorded `"-" 000 0`.
-  * **Root Cause**: Nginx's default `large_client_header_buffers` (`4 4k`) was too small for incoming browser sessions (cookies + Cloudflare headers), causing Nginx to abruptly drop the HTTP/2 stream before completing the request. Additionally, upstream response headers with large preload links and cookies exceeded standard proxy buffer limits, and `Connection 'upgrade'` was applied unconditionally to all HTTP requests.
-  * **Fix Applied**:
-    1. In `/srv/docker/nginx/nginx.conf`: Increased `client_header_buffer_size 16k;`, `large_client_header_buffers 8 64k;`, and added `map $http_upgrade $connection_upgrade`.
-    2. In `/srv/docker/nginx/conf.d/support.cloudcrafts.net.conf`: Split `/cable` into a dedicated WebSocket location block, added `proxy_buffer_size 128k; proxy_buffers 8 128k; proxy_busy_buffers_size 256k;`, and used `$connection_upgrade` mapping.
-
+## 🎨 Quality & Security Rules
+* Never commit secrets, Basic Auth passwords, API keys, or webhook secrets into Git (keep them in `/srv/apps/support.cloudcrafts.net/src/.env` on the VPS).
+* Keep `APP_ALLOW_UNAUTHENTICATED=false` and `APP_STATICS_REQUIRE_AUTH=true` enabled in production.
+* Scope `APP_TRUSTED_ORIGINS` and `APP_CORS_ALLOWED_ORIGINS` to `https://support.cloudcrafts.net`.
+* Test Nginx changes with `docker exec nginx nginx -t` before reloading.
