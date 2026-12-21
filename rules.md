@@ -32,7 +32,9 @@
   * Proxies `/` and `/ws` (WebSocket for live events/QR stream/call audio) to `http://support-whatsapp:3000`
   * `client_max_body_size 100M`, `proxy_buffer_size 128k`, `proxy_buffers 8 128k`, `proxy_busy_buffers_size 256k`
 * **SSL Certificate**: `/etc/letsencrypt/live/support.cloudcrafts.net/` (valid until Jan 31, 2027)
-* **Legacy Backup**: `/srv/apps/support.cloudcrafts.net.bak` (Aug 14, 2026)
+  * Auto-renewal via `certbot.timer` with deploy hook `/etc/letsencrypt/renewal-hooks/deploy/reload-nginx.sh`
+* **Daily Hot SQLite Backups**: `/usr/local/sbin/backup-support-whatsapp.sh` → `/srv/backups/support-whatsapp/` (14-day retention, `0600` files, `03:30 UTC` / `09:00 IST` daily via root crontab, logs at `/var/log/support-whatsapp-backup.log`)
+* **Legacy Backup**: `/srv/apps/support.cloudcrafts.net.bak` (removed Dec 19, 2026)
 
 ### Key Runtime Settings (`src/.env`)
 * `APP_TIMEZONE=Asia/Kolkata`
