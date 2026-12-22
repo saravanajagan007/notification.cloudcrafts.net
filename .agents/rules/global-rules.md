@@ -27,7 +27,7 @@ Use the following official live PayPal credentials for international checkout an
 ## WhatsApp Notification Gateway
 - **Live URL**: `https://notification.cloudcrafts.net` (`go-whatsapp-web-multidevice`)
 - **Retired Stack**: Chatwoot CRM (`support.cloudcrafts.net`) and Evolution API v2 (`wa.cloudcrafts.net`) have been retired and removed.
-- **Auth**: HTTP Basic Auth (`APP_BASIC_AUTH` in `/srv/apps/support.cloudcrafts.net/src/.env` on the VPS — do not store credentials in Git).
+- **Auth**: HTTP Basic Auth (`APP_BASIC_AUTH` in `/srv/apps/notification.cloudcrafts.net/src/.env` on the VPS — do not store credentials in Git).
 
 ## Google Ads Account & Credentials
 - **Google Ads Customer ID**: `607-194-5419` (unhyphenated: `6071945419`)
