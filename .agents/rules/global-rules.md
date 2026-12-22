@@ -24,17 +24,10 @@ Use the following official live PayPal credentials for international checkout an
 - **Notification / Admin Email:** `saravanajagan@gmail.com`
 - **Mail Server URL:** `https://mail.cloudcrafts.net`
 
-## Chatwoot Support CRM & WhatsApp Gateway
-- **CRM Login URL**: `https://support.cloudcrafts.net/app/login`
-- **SuperAdmin Panel**: `https://support.cloudcrafts.net/super_admin/sign_in`
-- **Email**: `saravanajagan@gmail.com`
-- **Password**: `Goldwinner007#`
-- **Account Name**: `CloudCrafts` (Account ID: `1`)
-- **Role**: Administrator & SuperAdmin
-- **API Access Token**: `LFqENNfz6J4C526Qm4WB6Uom`
-- **WhatsApp Gateway (Evolution API)**: `https://wa.cloudcrafts.net/manager`
-- **Evolution API Key**: `EvoCloudCrafts_9876543210!`
-- **Active Instance**: `personel` (`+91 91765 89951`, connected & linked to Chatwoot inbox `personel`)
+## WhatsApp Notification Gateway
+- **Live URL**: `https://notification.cloudcrafts.net` (`go-whatsapp-web-multidevice`)
+- **Retired Stack**: Chatwoot CRM (`support.cloudcrafts.net`) and Evolution API v2 (`wa.cloudcrafts.net`) have been retired and removed.
+- **Auth**: HTTP Basic Auth (`APP_BASIC_AUTH` in `/srv/apps/support.cloudcrafts.net/src/.env` on the VPS — do not store credentials in Git).
 
 ## Google Ads Account & Credentials
 - **Google Ads Customer ID**: `607-194-5419` (unhyphenated: `6071945419`)

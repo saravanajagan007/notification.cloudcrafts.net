@@ -19,7 +19,7 @@ services:
     depends_on:
       - evolution-postgres
     environment:
-      - SERVER_URL=${SERVER_URL:-https://support.cloudcrafts.net}
+      - SERVER_URL=${SERVER_URL:-https://notification.cloudcrafts.net}
       - SERVER_TYPE=http
       - SERVER_PORT=8080
       - CORS_ORIGIN=*

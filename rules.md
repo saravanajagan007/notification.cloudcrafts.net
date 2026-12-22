@@ -8,7 +8,7 @@
 ---
 
 ## 🚀 Project Overview & Architecture
-* **Live Service**: `https://notification.cloudcrafts.net` (`go-whatsapp-web-multidevice`, Go Fiber `v3.8.0`) — migrated from `support.cloudcrafts.net` (which returns `308` permanent redirect to `notification.cloudcrafts.net`).
+* **Live Service**: `https://notification.cloudcrafts.net` (`go-whatsapp-web-multidevice`, Go Fiber `v3.8.0`) — migrated from `support.cloudcrafts.net` (old DNS, Nginx redirect, and SSL cert retired Dec 22, 2026).
 * **Upstream Source**: [`https://github.com/aldinokemal/go-whatsapp-web-multidevice`](https://github.com/aldinokemal/go-whatsapp-web-multidevice.git) (deployed at commit `4745abe`)
 * **Replaced Stack**: Chatwoot CRM and Evolution API v2 (`wa.cloudcrafts.net`) have been intentionally retired and removed from the VPS.
 * **This Local Repo**: Contains the archived `wacrm` template and legacy Compose files (`docker-compose.chatwoot.yml`, `docker-compose.evolution.yml`) — do not deploy those over `/srv/apps/support.cloudcrafts.net`.
@@ -28,7 +28,7 @@
 * **Persistent Volumes**:
   * `./storages:/app/storages` (`whatsapp.db`, `chatstorage.db`, `ui/index.html`) — owned by `20001:20000`
   * `./statics:/app/statics` (`media/`, `qrcode/`, `senditems/`) — owned by `20001:20000`
-* **Nginx Configuration**: `/srv/docker/nginx/conf.d/notification.cloudcrafts.net.conf` (and `308` redirect in `/srv/docker/nginx/conf.d/support.cloudcrafts.net.conf`)
+* **Nginx Configuration**: `/srv/docker/nginx/conf.d/notification.cloudcrafts.net.conf` (old `support.cloudcrafts.net.conf` archived under `/srv/apps/nginx-backups/`)
   * Proxies `/` and `/ws` (WebSocket for live events/QR stream/call audio) to `http://support-whatsapp:3000`
   * `client_max_body_size 100M`, `proxy_buffer_size 128k`, `proxy_buffers 8 128k`, `proxy_busy_buffers_size 256k`
 * **SSL Certificate**: `/etc/letsencrypt/live/notification.cloudcrafts.net/` (valid until Mar 21, 2027)
