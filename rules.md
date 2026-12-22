@@ -1,8 +1,8 @@
-# support.cloudcrafts.net Workspace Rules & Guidelines
+# notification.cloudcrafts.net Workspace Rules & Guidelines
 
 > [!IMPORTANT]
 > **Mandatory Rule Compliance Directives**:
-> 1. **Project Rules**: This `rules.md` file is located inside this project root (`/Users/saravanajagan/Projects/support.cloudcrafts.net/rules.md`) and **MUST BE FOLLOWED AT ALL COSTS** by all AI assistants and developers during every session.
+> 1. **Project Rules**: This `rules.md` file is located inside this project root (`/Users/saravanajagan/Projects/notification.cloudcrafts.net/rules.md`) and **MUST BE FOLLOWED AT ALL COSTS** by all AI assistants and developers during every session.
 > 2. **Global Rules**: The master global rules file is located on pCloud Drive at `/Users/saravanajagan/global-rules.md`. Those global rules **MUST BE FOLLOWED TOO AT ALL COSTS** for UI design standards, quality assurance, security, rate limiting, remote server/database credentials, and Git sync workflows.
 
 ---
